@@ -19,15 +19,17 @@
 # ----------------------------------------------------------------------------
 
 # Default owner for everything not matched below.
-# * @username
+* @funkybooboo
 
 # CI / build system -- changes here affect everyone.
-# .github/                  @username
-# Taskfile.yml              @username
+.github/                  @funkybooboo
+CMakeLists.txt            @funkybooboo
+vcpkg.json                @funkybooboo
+mise.toml                 @funkybooboo
 
 # Documentation -- anyone can review, but flag to a docs owner.
-# docs/                     @username
+docs/                     @funkybooboo
 
 # Security-sensitive files -- require explicit sign-off.
-# SECURITY.md               @username
-# .github/workflows/        @username
+SECURITY.md               @funkybooboo
+.github/workflows/        @funkybooboo

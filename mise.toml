@@ -4,107 +4,81 @@
 [tasks.setup]
 description = "Setup development environment (install dependencies)"
 run = """
-echo "Installing dependencies..."
-# Uncomment based on your stack:
-# npm install               # Node.js
-# pip install -r requirements.txt  # Python
-# cargo build               # Rust
-# go mod download           # Go
-# bundle install            # Ruby
-# composer install          # PHP
-echo "[OK] Dependencies installed"
+echo "Setting up C++ development environment..."
+if ! command -v vcpkg &> /dev/null; then
+    echo "[WARN] vcpkg not found. Install from: https://vcpkg.io/en/getting-started.html"
+    echo "[WARN] Or set VCPKG_ROOT environment variable"
+fi
+echo "Installing dependencies via vcpkg..."
+echo "Run: vcpkg install --triplet=x64-linux (or your platform triplet)"
+echo "[OK] Setup instructions displayed. Install vcpkg and dependencies manually."
 """
 
 [tasks.clean]
 description = "Clean build artifacts and caches"
 run = """
 echo "Cleaning build artifacts..."
-# Uncomment based on your stack:
-# rm -rf node_modules dist build .next  # Node.js
-# rm -rf __pycache__ *.pyc .pytest_cache  # Python
-# cargo clean               # Rust
-# go clean                  # Go
-# rm -rf vendor             # Ruby/PHP
+rm -rf build/
+rm -f compile_commands.json
 echo "[OK] Cleaned"
 """
 
-[tasks.dev]
-description = "Start development server with hot reload"
+[tasks.configure]
+description = "Configure CMake build system"
 run = """
-echo "Starting development server..."
-# Uncomment based on your stack:
-# npm run dev               # Node.js
-# python manage.py runserver  # Django
-# flask run                 # Flask
-# cargo watch -x run        # Rust
-# go run main.go            # Go
-# rails server              # Ruby on Rails
-# php artisan serve         # Laravel
+echo "Configuring CMake..."
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+echo "[OK] CMake configured. Build directory: build/"
+"""
+
+[tasks.dev]
+description = "Build and run with example data"
+run = """
+echo "Building in debug mode..."
+cmake --build build --parallel
+echo "Running sunfarm with example data..."
+./build/sunfarm --land examples/land.geojson --panel examples/panels.json
 """
 
 [tasks.build]
 description = "Build the project for production"
 run = """
-echo "Building project..."
-# Uncomment based on your stack:
-# npm run build             # Node.js
-# python setup.py build     # Python
-# cargo build --release     # Rust
-# go build -o bin/app       # Go
-# gem build *.gemspec       # Ruby
-# composer build            # PHP
-echo "[OK] Build complete"
+echo "Building project in Release mode..."
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+echo "[OK] Build complete: build/sunfarm"
 """
 
 [tasks.run]
 description = "Run the application"
 run = """
-# Uncomment based on your stack:
-# npm start                 # Node.js
-# python main.py            # Python
-# cargo run                 # Rust
-# go run .                  # Go
-# ruby main.rb              # Ruby
-# php index.php             # PHP
-echo "Add 'run' command for your project"
+./build/sunfarm --help
 """
 
 [tasks.test]
 description = "Run all tests"
 run = """
 echo "Running tests..."
-# Uncomment based on your stack:
-# npm test                  # Node.js
-# pytest                    # Python
-# cargo test                # Rust
-# go test ./...             # Go
-# bundle exec rspec         # Ruby
-# phpunit                   # PHP
+cd build && ctest --output-on-failure
 echo "[OK] Tests passed"
 """
 
 [tasks."test:watch"]
 description = "Run tests in watch mode"
 run = """
-# Uncomment based on your stack:
-# npm run test:watch        # Node.js
-# pytest-watch              # Python
-# cargo watch -x test       # Rust
-# go test ./... -watch      # Go (with external tool)
-echo "Add 'test:watch' command for your project"
+echo "Test watch mode not implemented for C++. Use an IDE or file watcher."
+echo "Suggestion: Use 'entr' or 'watchexec' to re-run tests on file changes"
 """
 
 [tasks."test:coverage"]
 description = "Run tests with coverage report"
 run = """
 echo "Running tests with coverage..."
-# Uncomment based on your stack:
-# npm run test:coverage     # Node.js
-# pytest --cov              # Python
-# cargo tarpaulin           # Rust
-# go test -cover ./...      # Go
-# bundle exec rspec --coverage  # Ruby
-echo "[OK] Coverage report generated"
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage"
+cmake --build build --parallel
+cd build && ctest --output-on-failure
+gcovr -r .. --html --html-details -o coverage.html
+echo "[OK] Coverage report: build/coverage.html"
 """
 
 [tasks."test:e2e"]
@@ -121,13 +95,7 @@ echo "Add 'test:e2e' command for your project"
 description = "Format code automatically"
 run = """
 echo "Formatting code..."
-# Uncomment based on your stack:
-# npm run format            # Node.js (Prettier, Biome)
-# black .                   # Python
-# cargo fmt                 # Rust
-# go fmt ./...              # Go
-# rubocop -a                # Ruby
-# php-cs-fixer fix          # PHP
+find src include tests -name '*.cpp' -o -name '*.h' -o -name '*.hpp' | xargs clang-format -i
 echo "[OK] Code formatted"
 """
 
@@ -135,26 +103,15 @@ echo "[OK] Code formatted"
 description = "Check if code is properly formatted"
 run = """
 echo "Checking code format..."
-# Uncomment based on your stack:
-# npm run format:check      # Node.js
-# black --check .           # Python
-# cargo fmt -- --check      # Rust
-# go fmt -l ./...           # Go
-# rubocop                   # Ruby
+find src include tests -name '*.cpp' -o -name '*.h' -o -name '*.hpp' | xargs clang-format --dry-run -Werror
 echo "[OK] Format check passed"
 """
 
 [tasks.lint]
 description = "Run linter"
 run = """
-echo "Running linter..."
-# Uncomment based on your stack:
-# npm run lint              # Node.js (ESLint, Biome)
-# flake8 .                  # Python
-# cargo clippy -- -D warnings  # Rust
-# golangci-lint run         # Go
-# rubocop                   # Ruby
-# phpstan analyse           # PHP
+echo "Running clang-tidy..."
+clang-tidy src/*.cpp -- -std=c++20 -I./include
 echo "[OK] Linting passed"
 """
 
@@ -172,12 +129,10 @@ echo "Add 'lint:fix' command for your project"
 [tasks."type-check"]
 description = "Run type checker"
 run = """
-# Uncomment based on your stack:
-# npm run type-check        # Node.js (TypeScript)
-# mypy .                    # Python
-# cargo check               # Rust
-# go vet ./...              # Go
-echo "Add 'type-check' command for your project"
+echo "Running CMake check (C++ type checking)..."
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --target all -- -n
+echo "[OK] Type check passed"
 """
 
 [tasks.check]

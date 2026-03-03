@@ -1,0 +1,9 @@
+{
+  "type": "standard",
+  "efficiency": 0.18,
+  "cost_per_panel": 250,
+  "width_m": 1.0,
+  "height_m": 2.0,
+  "tilt_angle_deg": 30,
+  "azimuth_deg": 180
+}

@@ -6,23 +6,19 @@ Welcome. This document explains what this project is, why it exists, and the val
 
 ## What Is This Project?
 
-<!-- Replace this with a clear, honest description of what the project does.
-     Write for someone who has never heard of it. One paragraph is enough. -->
-
-[Describe what this project does and who it's for.]
+SunFarm is a high-performance computing tool designed to optimize solar panel layouts on any user-defined terrain. By simulating sunlight over a full year, accounting for terrain shading, and incorporating economic factors, SunFarm generates maximum energy production and profit while providing clear visual and data outputs. It's a command-line tool built in C++ for performance, supporting multi-threading and optional GPU acceleration.
 
 ## Why Does It Exist?
 
-<!-- What problem does this solve? What was broken or missing before?
-     What would someone have to do without it? -->
-
-[Describe the problem this project solves.]
+Building a solar farm seems simple at first, but in practice, multiple factors influence performance: the sun moves throughout the day and year, terrain can block sunlight creating shading, panels cast shadows on each other, and layout and panel count directly affect energy yield and profitability. Without SunFarm, solar farm planners would need to use expensive proprietary software or manually estimate layouts without accurate year-round simulation data. SunFarm provides an open-source, scientifically rigorous alternative that balances "batteries included" defaults with full user control.
 
 ## Who Is It For?
 
-<!-- Be specific. "Developers who need to..." is better than "anyone who..." -->
-
-[Describe the intended audience.]
+SunFarm is designed for:
+- Solar farm planners and engineers who need to optimize panel placement for real-world terrain
+- Researchers studying solar energy optimization algorithms
+- HPC users who need high-performance simulation tools for renewable energy projects
+- Anyone designing solar installations who wants data-driven layout decisions based on annual energy yield and economic modeling
 
 ---
 

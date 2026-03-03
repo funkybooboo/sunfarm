@@ -40,4 +40,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [X.Y.Z]: https://github.com/username/project-name/compare/vX.Y.Z-1...vX.Y.Z
 -->
 
-[Unreleased]: https://github.com/username/project-name/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/funkybooboo/sunfarm/compare/v0.1.0...HEAD

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "sunfarm",
+  "version": "0.1.0",
+  "description": "High-performance solar farm layout optimization tool",
+  "homepage": "https://github.com/funkybooboo/sunfarm",
+  "license": "GPL-3.0",
+  "dependencies": [
+    "nlohmann-json",
+    "cli11",
+    "fmt",
+    "opencv",
+    "gtest"
+  ],
+  "features": {
+    "cuda": {
+      "description": "Enable CUDA GPU acceleration",
+      "dependencies": [
+        "cuda"
+      ]
+    },
+    "opencl": {
+      "description": "Enable OpenCL GPU acceleration",
+      "dependencies": [
+        "opencl"
+      ]
+    }
+  }
+}

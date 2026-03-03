@@ -1,0 +1,26 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-111.8910, 40.7608],
+            [-111.8900, 40.7608],
+            [-111.8900, 40.7600],
+            [-111.8910, 40.7600],
+            [-111.8910, 40.7608]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Example Solar Farm Site",
+        "location": "Salt Lake City, Utah",
+        "area_hectares": 1.0,
+        "elevation_m": 1288
+      }
+    }
+  ]
+}

@@ -148,6 +148,22 @@ release/
 *.lib
 *.a
 
+# C++ specific
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+*.gcov
+*.gcda
+*.gcno
+coverage.html
+coverage/
+*.profdata
+*.profraw
+
 # ------------------------------------------------------------------------------
 # Language-Specific
 # ------------------------------------------------------------------------------

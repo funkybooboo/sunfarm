@@ -1,7 +1,7 @@
 {
-  "name": "project-template",
-  "version": "1.0.0",
-  "description": "Language-agnostic project template with commit linting",
+  "name": "sunfarm",
+  "version": "0.1.0",
+  "description": "High-performance solar farm layout optimization tool for maximum energy production and profit",
   "private": true,
   "scripts": {
     "prepare": "husky"
