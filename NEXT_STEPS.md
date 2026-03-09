@@ -1,91 +1,79 @@
 # Next Steps for SunFarm Development
 
-Your SunFarm repository has been successfully configured! Here's what was set up and what you need to do next.
+Your SunFarm repository has been successfully configured with Rust! Here's what was set up and what you need to do next.
 
 ## What Was Configured
 
 ### Build System
-- **CMake** build system with C++20 standard
-- **vcpkg** dependency management (manifest mode)
-- Support for CUDA and OpenCL (optional, disabled by default)
-- Google Test framework for unit testing
-- clang-format and clang-tidy for code quality
+- **Cargo** package manager and build system (Rust standard tooling)
+- **rustfmt** for automatic code formatting
+- **clippy** for static analysis / linting
+- **mise** task runner wiring all dev commands to cargo
 
 ### Project Structure
 ```
 sunfarm/
-├── src/                    # C++ source files
-│   └── main.cpp           # CLI entry point (basic skeleton)
-├── include/sunfarm/       # Public headers (empty, ready for your code)
-├── tests/
-│   ├── unit/              # Unit tests
-│   │   └── test_json_parsing.cpp
-│   └── integration/       # Integration tests (empty)
-├── examples/              # Example input files
-│   ├── land.geojson
-│   ├── panels.json
-│   └── README.md
-├── docs/                  # Updated documentation
-├── plans/                 # Roadmap and planning docs
-├── CMakeLists.txt         # Build configuration
-├── vcpkg.json             # Dependency manifest
-└── mise.toml              # Development task runner
+|-- src/                    # Rust source files
+|   `-- main.rs             # CLI entry point
+|-- tests/                  # Integration tests
+|   `-- json_parsing.rs     # JSON parsing integration tests
+|-- examples/               # Example input files
+|   |-- land.geojson
+|   |-- panels.json
+|   `-- README.md
+|-- docs/                   # Documentation
+|-- plans/                  # Roadmap and planning docs
+|-- Cargo.toml              # Rust package manifest and dependencies
+`-- mise.toml               # Development task runner
 ```
 
-### Dependencies Configured
-- nlohmann/json - JSON parsing
-- CLI11 - Command-line argument parsing
-- fmt - Modern C++ formatting
-- OpenCV - Image generation
-- Google Test - Unit testing framework
+### Dependencies Configured (Cargo.toml)
+- `clap` (derive feature) -- CLI argument parsing
+- `serde` + `serde_json` -- JSON parsing
+- `anyhow` -- Ergonomic error handling
+- `tempfile` (dev) -- Temporary files for tests
 
 ### Documentation Updated
-- `docs/01-introduction.md` - Project overview
-- `docs/02-getting-started.md` - C++ setup instructions
-- `plans/roadmap.md` - Detailed milestones for v0.1.0, v0.2.0, v0.3.0
+- `docs/02-getting-started.md` -- Rust setup instructions
+- `plans/roadmap.md` -- Updated milestones for v0.1.0, v0.2.0, v0.3.0
 
 ---
 
 ## Immediate Next Steps
 
-### 1. Install vcpkg (if not already installed)
+### 1. Install Rust (if not already installed)
 
 ```bash
-# Clone vcpkg
-git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
-cd ~/vcpkg
-./bootstrap-vcpkg.sh
-
-# Add to your shell profile (.bashrc, .zshrc, etc.)
-export VCPKG_ROOT="$HOME/vcpkg"
-export PATH="$VCPKG_ROOT:$PATH"
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+# Follow the prompts, then reload your shell
+source "$HOME/.cargo/env"
 ```
 
-### 2. Install Dependencies
+### 2. Install Toolchain Components
 
 ```bash
-# Option A: Install globally via vcpkg
-vcpkg install nlohmann-json cli11 fmt opencv gtest
-
-# Option B: Use CMake manifest mode (recommended)
-# Dependencies will be installed automatically during CMake configuration
+# Install rustfmt and clippy (or use mise)
+rustup component add rustfmt clippy
+# Or:
+mise run setup
 ```
 
-### 3. Configure and Build
+### 3. Build and Run
 
 ```bash
-# Configure CMake with vcpkg toolchain
-cmake -B build -S . \
-  -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
-  -DCMAKE_BUILD_TYPE=Debug
-
-# Or use mise task
-mise run configure
-
-# Build the project
+# Build in debug mode
+cargo build
+# Or with mise:
 mise run build
 
-# Run tests
+# Run with example data
+cargo run -- --land examples/land.geojson --panel examples/panels.json
+# Or with mise:
+mise run dev
+
+# Run all tests
+cargo test
+# Or with mise:
 mise run test
 ```
 
@@ -93,10 +81,10 @@ mise run test
 
 ```bash
 # Run the sunfarm CLI
-./build/sunfarm --help
+./target/debug/sunfarm --help
 
 # Run with example data
-./build/sunfarm --land examples/land.geojson --panel examples/panels.json
+./target/debug/sunfarm --land examples/land.geojson --panel examples/panels.json
 ```
 
 Expected output:
@@ -113,7 +101,7 @@ Loading land data from examples/land.geojson...
 Loading panel specifications from examples/panels.json...
   Type: standard
   Efficiency: 18.0%
-  Dimensions: 1.0m x 2.0m
+  Dimensions: 1m x 2m
   Tilt: 30deg, Azimuth: 180deg
 
 [SUCCESS] Configuration loaded successfully!
@@ -129,11 +117,11 @@ Loading panel specifications from examples/panels.json...
 ### Common Commands
 
 ```bash
-# Configure build system
-mise run configure
-
 # Build in debug mode
 mise run build
+
+# Build in release mode
+cargo build --release
 
 # Run with example data
 mise run dev
@@ -168,10 +156,11 @@ mise run validate
 ```
 
 This runs:
-- Code formatting check (clang-format)
-- Linting (clang-tidy)
-- All tests (CTest)
-- Full build
+- Code formatting check (`cargo fmt --check`)
+- Linting (`cargo clippy -- -D warnings`)
+- Type check (`cargo check`)
+- All tests (`cargo test`)
+- Full release build (`cargo build --release`)
 
 ---
 
@@ -179,80 +168,62 @@ This runs:
 
 See `plans/roadmap.md` for the full roadmap. For v0.1.0, focus on:
 
-1. **Data Structures** (`include/sunfarm/`)
+1. **Data Structures** (`src/models/`)
    - `Panel` struct (dimensions, efficiency, cost, tilt, azimuth)
    - `LandPolygon` struct (coordinates, elevation)
-   - `Config` struct (all configuration parameters)
+   - Derive `serde::Deserialize` for JSON loading
 
 2. **JSON Parsing** (`src/io/`)
-   - GeoJSON parser for land input
-   - JSON parsers for all configuration files
-   - Validation and error handling
+   - Typed GeoJSON parser using serde
+   - Typed parsers for all configuration files
+   - Validation and error handling with `anyhow`
 
-3. **Tests** (`tests/unit/`)
-   - Unit tests for all data structures
-   - Tests for JSON parsing and validation
+3. **Tests** (`tests/`)
+   - Unit tests alongside modules (in `#[cfg(test)]` blocks)
+   - Integration tests in `tests/` for file-level behavior
    - Edge case handling
 
-4. **CLI Enhancement** (`src/main.cpp`)
-   - Integrate data structures
+4. **CLI Enhancement** (`src/main.rs`)
+   - Integrate typed data structures
    - Add validation
    - Improve error messages
 
-**Goal:** A contributor can clone, build, and run `sunfarm --help` successfully. The tool can parse all input files and display configuration.
-
----
-
-## Optional: GPU Acceleration
-
-To enable CUDA or OpenCL support:
-
-```bash
-# Install CUDA Toolkit (NVIDIA GPUs)
-# https://developer.nvidia.com/cuda-downloads
-
-# Configure with CUDA
-cmake -B build -S . \
-  -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
-  -DENABLE_CUDA=ON
-
-# Or for OpenCL (vendor-agnostic)
-cmake -B build -S . \
-  -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
-  -DENABLE_OPENCL=ON
-```
+**Goal:** A contributor can clone, build, and run `sunfarm --help` successfully.
 
 ---
 
 ## Troubleshooting
 
-### vcpkg not found
+### Rust not found
 ```bash
-export VCPKG_ROOT="$HOME/vcpkg"
-export PATH="$VCPKG_ROOT:$PATH"
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-### CMake can't find packages
+### cargo command not found after install
 ```bash
-cmake -B build -S . \
-  -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
+source "$HOME/.cargo/env"
 ```
 
-### Compiler doesn't support C++20
-Update to GCC 10+, Clang 12+, or MSVC 2019+
+### Build fails with dependency errors
+```bash
+cargo fetch  # download all crates
+cargo build
+```
 
 ### LSP errors in IDE
-These are expected until dependencies are installed. Run `mise run configure` first.
+Install `rust-analyzer` for your editor. It provides full IDE support for Rust.
 
 ---
 
 ## Resources
 
-- **Main README**: `README.md` - Project overview and CLI documentation
-- **Getting Started**: `docs/02-getting-started.md` - Detailed setup instructions
-- **Roadmap**: `plans/roadmap.md` - Development milestones
-- **Contributing**: `docs/06-contributing.md` - Contribution guidelines
-- **Code Standards**: `docs/04-code-standards.md` - Coding conventions
+- **Main README**: `README.md` -- Project overview and CLI documentation
+- **Getting Started**: `docs/02-getting-started.md` -- Detailed setup instructions
+- **Roadmap**: `plans/roadmap.md` -- Development milestones
+- **Contributing**: `docs/06-contributing.md` -- Contribution guidelines
+- **Code Standards**: `docs/04-code-standards.md` -- Coding conventions
+- **The Rust Book**: https://doc.rust-lang.org/book/
+- **Rust by Example**: https://doc.rust-lang.org/rust-by-example/
 
 ---
 
@@ -262,4 +233,4 @@ These are expected until dependencies are installed. Run `mise run configure` fi
 - Review the roadmap in `plans/roadmap.md`
 - Open an issue: https://github.com/funkybooboo/sunfarm/issues
 
-Happy coding! The foundation is ready - now build something amazing.
+Happy coding! The foundation is ready -- now build something amazing.

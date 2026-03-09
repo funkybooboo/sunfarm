@@ -1,0 +1,25 @@
+[package]
+name = "sunfarm"
+version = "0.1.0"
+edition = "2021"
+description = "High-performance solar farm layout optimization tool"
+license = "GPL-3.0"
+homepage = "https://github.com/funkybooboo/sunfarm"
+repository = "https://github.com/funkybooboo/sunfarm"
+
+[[bin]]
+name = "sunfarm"
+path = "src/main.rs"
+
+[dependencies]
+# CLI argument parsing
+clap = { version = "4", features = ["derive"] }
+# JSON parsing
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Ergonomic error handling
+anyhow = "1"
+
+[dev-dependencies]
+# Temporary files for test fixtures
+tempfile = "3"

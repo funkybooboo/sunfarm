@@ -148,22 +148,6 @@ release/
 *.lib
 *.a
 
-# C++ specific
-cmake-build-*/
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-compile_commands.json
-CTestTestfile.cmake
-Testing/
-*.gcov
-*.gcda
-*.gcno
-coverage.html
-coverage/
-*.profdata
-*.profraw
-
 # ------------------------------------------------------------------------------
 # Language-Specific
 # ------------------------------------------------------------------------------
@@ -212,7 +196,6 @@ instance/
 .webassets-cache
 
 # Rust / Cargo
-Cargo.lock
 **/*.rs.bk
 **/*.rs.swp
 **/*.rs.swo
@@ -262,31 +245,6 @@ vendor/bundle
 /vendor/
 composer.lock
 composer.phar
-
-# C / C++
-*.o
-*.ko
-*.obj
-*.elf
-*.ilk
-*.map
-*.exp
-*.gch
-*.pch
-*.lib
-*.a
-*.la
-*.lo
-*.dll
-*.so
-*.so.*
-*.dylib
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
 
 # .NET / C#
 [Bb]in/

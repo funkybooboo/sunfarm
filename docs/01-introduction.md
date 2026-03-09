@@ -6,7 +6,7 @@ Welcome. This document explains what this project is, why it exists, and the val
 
 ## What Is This Project?
 
-SunFarm is a high-performance computing tool designed to optimize solar panel layouts on any user-defined terrain. By simulating sunlight over a full year, accounting for terrain shading, and incorporating economic factors, SunFarm generates maximum energy production and profit while providing clear visual and data outputs. It's a command-line tool built in C++ for performance, supporting multi-threading and optional GPU acceleration.
+SunFarm is a high-performance computing tool designed to optimize solar panel layouts on any user-defined terrain. By simulating sunlight over a full year, accounting for terrain shading, and incorporating economic factors, SunFarm generates maximum energy production and profit while providing clear visual and data outputs. It's a command-line tool built in Rust for performance and safety, supporting multi-threading and optional GPU acceleration.
 
 ## Why Does It Exist?
 

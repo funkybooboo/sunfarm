@@ -60,19 +60,18 @@ updates:
 
   # ----------------------------------------------------------------------------
   # Cargo (Rust)
-  # Uncomment if your project uses Cargo.toml.
   # ----------------------------------------------------------------------------
-  # - package-ecosystem: cargo
-  #   directory: /
-  #   schedule:
-  #     interval: weekly
-  #     day: monday
-  #     time: "09:00"
-  #     timezone: UTC
-  #   commit-message:
-  #     prefix: "chore(deps)"
-  #   labels:
-  #     - dependencies
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: UTC
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - dependencies
 
   # ----------------------------------------------------------------------------
   # Go modules

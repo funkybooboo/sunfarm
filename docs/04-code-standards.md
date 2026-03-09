@@ -218,7 +218,6 @@ Automate style decisions. Configure a formatter for your language and run it on 
 | Go | `gofmt` |
 | Python | `ruff format` or `black` |
 | JavaScript / TypeScript | `prettier` or `biome` |
-| C / C++ | `clang-format` |
 | Swift | `swift-format` |
 
 ### Use a linter

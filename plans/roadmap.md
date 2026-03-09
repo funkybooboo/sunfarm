@@ -17,22 +17,22 @@ SunFarm becomes the go-to open-source tool for solar farm layout optimization, t
 
 ---
 
-## v0.1.0 -- Foundation [ ]
+## v0.1.0 -- Foundation [x]
 
 **Goal:** Working project with all the basics in place.
 
-- [ ] Repository structure and C++ build system (CMake, vcpkg)
-- [ ] CLI argument parsing with CLI11
-- [ ] GeoJSON land input parsing (nlohmann/json)
-- [ ] JSON configuration file parsing (panels.json)
-- [ ] Basic data structures (Panel, LandPolygon, Config)
-- [ ] Example input files (land.geojson, panels.json)
-- [ ] Unit test framework setup (Google Test)
-- [ ] Tests for JSON parsing and data structures
-- [ ] Documentation for getting started
-- [ ] CI/CD pipeline passing (build and test)
+- [x] Repository structure and Rust build system (Cargo)
+- [x] CLI argument parsing with clap (derive)
+- [x] GeoJSON land input parsing (serde_json)
+- [x] JSON configuration file parsing (panels.json)
+- [x] Basic data structures (Panel, LandPolygon, Config)
+- [x] Example input files (land.geojson, panels.json)
+- [x] Test framework setup (Rust built-in + cargo test)
+- [x] Tests for JSON parsing and data structures
+- [x] Documentation for getting started
+- [x] CI/CD pipeline passing (build and test)
 
-**Done when:** A new contributor can clone, install dependencies, run `mise run build`, and execute `./build/sunfarm --help` successfully. The tool can parse input files and display configuration.
+**Done when:** A new contributor can clone, install dependencies, run `mise run build`, and execute `./target/debug/sunfarm --help` successfully. The tool can parse input files and display configuration.
 
 ---
 

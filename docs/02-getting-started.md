@@ -6,23 +6,14 @@ This guide walks you through setting up the project locally from scratch.
 
 Before you begin, make sure you have the following installed:
 
-- **CMake 3.20+** -- Build system generator ([install guide](https://cmake.org/install/))
-- **C++20 compatible compiler** -- GCC 10+, Clang 12+, or MSVC 2019+ ([GCC](https://gcc.gnu.org/), [Clang](https://clang.llvm.org/))
-- **vcpkg** -- C++ package manager ([install guide](https://vcpkg.io/en/getting-started.html))
+- **Rust (stable)** -- Install via [rustup](https://rustup.rs/) ([install guide](https://doc.rust-lang.org/book/ch01-01-installation.html))
 - **mise** -- Task runner for development commands ([install guide](https://mise.jdx.dev/getting-started.html))
-- **clang-format** and **clang-tidy** -- Code formatting and linting (usually included with Clang)
-
-Optional for GPU acceleration:
-- **CUDA Toolkit 11.0+** -- For NVIDIA GPU support ([install guide](https://developer.nvidia.com/cuda-downloads))
-- **OpenCL** -- For vendor-agnostic GPU support ([install guide](https://www.khronos.org/opencl/))
 
 ```bash
 # Verify your setup
-cmake --version        # Should be 3.20 or higher
-g++ --version          # Should support C++20
-vcpkg --version
+rustc --version     # Should be 1.70 or higher
+cargo --version
 mise --version
-clang-format --version
 ```
 
 ---
@@ -36,36 +27,26 @@ git clone https://github.com/funkybooboo/sunfarm.git
 cd sunfarm
 ```
 
-**2. Install dependencies:**
+**2. Install Rust toolchain components:**
 
 ```bash
-# Install C++ dependencies via vcpkg
-vcpkg install nlohmann-json cli11 fmt opencv gtest
-
-# Or use vcpkg manifest mode (recommended)
-# Dependencies will be installed automatically during CMake configuration
-```
-
-**3. Configure the build:**
-
-```bash
-mise run configure
+mise run setup
 # Or manually:
-# cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=[path-to-vcpkg]/scripts/buildsystems/vcpkg.cmake
+# rustup component add rustfmt clippy
 ```
 
-**4. Build the project:**
+**3. Build the project:**
 
 ```bash
 mise run build
 ```
 
-**5. Run the project:**
+**4. Run the project:**
 
 ```bash
 mise run dev
 # Or directly:
-# ./build/sunfarm --land examples/land.geojson --panel examples/panels.json
+# ./target/debug/sunfarm --land examples/land.geojson --panel examples/panels.json
 ```
 
 ---
@@ -92,13 +73,12 @@ See the [main README](../README.md) for detailed JSON schemas and examples.
 
 | Command | Description |
 |---------|-------------|
-| `mise run configure` | Configure CMake build system |
-| `mise run build` | Build the project (Release mode) |
-| `mise run dev` | Build and run with example data (Debug mode) |
-| `mise run test` | Run all tests with CTest |
-| `mise run format` | Format code with clang-format |
+| `mise run build` | Build the project (release mode) |
+| `mise run dev` | Build and run with example data (debug mode) |
+| `mise run test` | Run all tests with cargo test |
+| `mise run format` | Format code with rustfmt |
 | `mise run format:check` | Check code formatting without modifying |
-| `mise run lint` | Run clang-tidy linter |
+| `mise run lint` | Run clippy linter |
 | `mise run validate` | Run all checks -- format, lint, test, build |
 | `mise run clean` | Remove build artifacts |
 | `mise tasks ls` | Show all available commands |
@@ -109,22 +89,20 @@ See the [main README](../README.md) for detailed JSON schemas and examples.
 
 ```
 sunfarm/
-|-- src/              # C++ source files
-|-- include/          # Public header files
-|-- tests/            # Unit and integration tests
+|-- src/              # Rust source files
+|   `-- main.rs       # CLI entry point
+|-- tests/            # Integration tests
+|   `-- json_parsing.rs
 |-- examples/         # Example input files
 |-- docs/             # Documentation
 |-- plans/            # Roadmap, stories, decisions, retrospectives
 |-- .github/          # CI workflow and GitHub templates
-|-- CMakeLists.txt    # Build configuration
-|-- vcpkg.json        # Dependency manifest
+|-- Cargo.toml        # Rust package manifest and dependencies
 |-- .env.example      # Environment variable reference
 |-- mise.toml         # All development commands
 |-- CHANGELOG.md      # Version history
 `-- README.md
 ```
-
-<!-- Add your project's source directories here once you've set them up. -->
 
 ---
 
@@ -133,18 +111,13 @@ sunfarm/
 **Problem:** `mise` command not found
 **Solution:** Install [mise](https://mise.jdx.dev/getting-started.html) -- the task runner used by this project.
 
-**Problem:** CMake can't find vcpkg packages
-**Solution:** Set the CMake toolchain file: `cmake -B build -DCMAKE_TOOLCHAIN_FILE=[path-to-vcpkg]/scripts/buildsystems/vcpkg.cmake` or set the `VCPKG_ROOT` environment variable.
+**Problem:** `cargo` or `rustc` not found
+**Solution:** Install Rust via [rustup](https://rustup.rs/): `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
 
-**Problem:** Compiler doesn't support C++20
-**Solution:** Update your compiler to GCC 10+, Clang 12+, or MSVC 2019+. Check with `g++ --version` or `clang++ --version`.
+**Problem:** `rustfmt` or `clippy` not found
+**Solution:** Run `rustup component add rustfmt clippy` or `mise run setup`.
 
-**Problem:** Missing OpenCV or other dependencies
-**Solution:** Install via vcpkg: `vcpkg install opencv nlohmann-json cli11 fmt gtest`
-
-**Problem:** CUDA/OpenCL not found
-**Solution:** GPU acceleration is optional. Install CUDA Toolkit or OpenCL SDK, then reconfigure with `-DENABLE_CUDA=ON` or `-DENABLE_OPENCL=ON`.
-
-<!-- Add project-specific troubleshooting here as you discover common issues. -->
+**Problem:** Build fails with dependency errors
+**Solution:** Run `cargo fetch` to download all dependencies, then retry `cargo build`.
 
 If you're stuck, [open an issue](https://github.com/funkybooboo/sunfarm/issues) with your environment details and what you tried.

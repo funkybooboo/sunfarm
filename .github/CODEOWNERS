@@ -23,8 +23,7 @@
 
 # CI / build system -- changes here affect everyone.
 .github/                  @funkybooboo
-CMakeLists.txt            @funkybooboo
-vcpkg.json                @funkybooboo
+Cargo.toml                @funkybooboo
 mise.toml                 @funkybooboo
 
 # Documentation -- anyone can review, but flag to a docs owner.

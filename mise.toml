@@ -1,101 +1,94 @@
 [tools]
-# node = "lts" # Uncomment to pin node version
+rust = "stable"
 
 [tasks.setup]
-description = "Setup development environment (install dependencies)"
+description = "Setup development environment (install Rust toolchain)"
 run = """
-echo "Setting up C++ development environment..."
-if ! command -v vcpkg &> /dev/null; then
-    echo "[WARN] vcpkg not found. Install from: https://vcpkg.io/en/getting-started.html"
-    echo "[WARN] Or set VCPKG_ROOT environment variable"
+echo "Setting up Rust development environment..."
+if ! command -v cargo &> /dev/null; then
+    echo "[WARN] cargo not found. Install Rust from: https://rustup.rs"
+    exit 1
 fi
-echo "Installing dependencies via vcpkg..."
-echo "Run: vcpkg install --triplet=x64-linux (or your platform triplet)"
-echo "[OK] Setup instructions displayed. Install vcpkg and dependencies manually."
+echo "Installing rustfmt and clippy components..."
+rustup component add rustfmt clippy
+echo "[OK] Rust environment ready."
 """
 
 [tasks.clean]
 description = "Clean build artifacts and caches"
 run = """
 echo "Cleaning build artifacts..."
-rm -rf build/
-rm -f compile_commands.json
+cargo clean
 echo "[OK] Cleaned"
 """
 
 [tasks.configure]
-description = "Configure CMake build system"
+description = "Fetch dependencies (no separate configure step in Rust)"
 run = """
-echo "Configuring CMake..."
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-echo "[OK] CMake configured. Build directory: build/"
+echo "Fetching dependencies..."
+cargo fetch
+echo "[OK] Dependencies fetched."
 """
 
 [tasks.dev]
 description = "Build and run with example data"
 run = """
 echo "Building in debug mode..."
-cmake --build build --parallel
+cargo build
 echo "Running sunfarm with example data..."
-./build/sunfarm --land examples/land.geojson --panel examples/panels.json
+./target/debug/sunfarm --land examples/land.geojson --panel examples/panels.json
 """
 
 [tasks.build]
 description = "Build the project for production"
 run = """
-echo "Building project in Release mode..."
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-echo "[OK] Build complete: build/sunfarm"
+echo "Building project in release mode..."
+cargo build --release
+echo "[OK] Build complete: target/release/sunfarm"
 """
 
 [tasks.run]
 description = "Run the application"
 run = """
-./build/sunfarm --help
+cargo run -- --help
 """
 
 [tasks.test]
 description = "Run all tests"
 run = """
 echo "Running tests..."
-cd build && ctest --output-on-failure
+cargo test
 echo "[OK] Tests passed"
 """
 
 [tasks."test:watch"]
-description = "Run tests in watch mode"
+description = "Run tests in watch mode (requires cargo-watch)"
 run = """
-echo "Test watch mode not implemented for C++. Use an IDE or file watcher."
-echo "Suggestion: Use 'entr' or 'watchexec' to re-run tests on file changes"
+echo "Running tests in watch mode..."
+echo "Install cargo-watch if needed: cargo install cargo-watch"
+cargo watch -x test
 """
 
 [tasks."test:coverage"]
-description = "Run tests with coverage report"
+description = "Run tests with coverage report (requires cargo-llvm-cov)"
 run = """
 echo "Running tests with coverage..."
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage"
-cmake --build build --parallel
-cd build && ctest --output-on-failure
-gcovr -r .. --html --html-details -o coverage.html
-echo "[OK] Coverage report: build/coverage.html"
+echo "Install if needed: cargo install cargo-llvm-cov"
+cargo llvm-cov --html --output-dir target/coverage
+echo "[OK] Coverage report: target/coverage/index.html"
 """
 
 [tasks."test:e2e"]
 description = "Run end-to-end tests"
 run = """
-# Uncomment based on your stack:
-# npm run test:e2e          # Node.js (Playwright, Cypress)
-# pytest tests/e2e          # Python
-# cargo test --test e2e     # Rust
-echo "Add 'test:e2e' command for your project"
+cargo test --test '*'
 """
 
 [tasks.format]
 description = "Format code automatically"
 run = """
 echo "Formatting code..."
-find src include tests -name '*.cpp' -o -name '*.h' -o -name '*.hpp' | xargs clang-format -i
+cargo fmt
 echo "[OK] Code formatted"
 """
 
@@ -103,35 +96,29 @@ echo "[OK] Code formatted"
 description = "Check if code is properly formatted"
 run = """
 echo "Checking code format..."
-find src include tests -name '*.cpp' -o -name '*.h' -o -name '*.hpp' | xargs clang-format --dry-run -Werror
+cargo fmt --check
 echo "[OK] Format check passed"
 """
 
 [tasks.lint]
-description = "Run linter"
+description = "Run linter (clippy)"
 run = """
-echo "Running clang-tidy..."
-clang-tidy src/*.cpp -- -std=c++20 -I./include
+echo "Running clippy..."
+cargo clippy -- -D warnings
 echo "[OK] Linting passed"
 """
 
 [tasks."lint:fix"]
 description = "Run linter and auto-fix issues"
 run = """
-# Uncomment based on your stack:
-# npm run lint:fix          # Node.js
-# autopep8 --in-place --recursive .  # Python
-# cargo clippy --fix        # Rust
-# golangci-lint run --fix   # Go
-echo "Add 'lint:fix' command for your project"
+cargo clippy --fix --allow-dirty
 """
 
 [tasks."type-check"]
-description = "Run type checker"
+description = "Run type checker (cargo check)"
 run = """
-echo "Running CMake check (C++ type checking)..."
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --target all -- -n
+echo "Running cargo check..."
+cargo check
 echo "[OK] Type check passed"
 """
 
@@ -152,53 +139,31 @@ depends = ["validate"]
 [tasks.docs]
 description = "Generate and view documentation"
 run = """
-# Uncomment based on your stack:
-# npm run docs              # Node.js (TypeDoc, JSDoc)
-# mkdocs serve              # Python (MkDocs)
-# cargo doc --open          # Rust
-# godoc -http=:6060         # Go
-echo "Add 'docs' command for your project"
+cargo doc --open
 """
 
 [tasks."docs:build"]
 description = "Build documentation for deployment"
 run = """
-# Uncomment based on your stack:
-# npm run docs:build        # Node.js
-# mkdocs build              # Python
-# cargo doc                 # Rust
-echo "Add 'docs:build' command for your project"
+cargo doc --no-deps
+echo "[OK] Docs built: target/doc/"
 """
 
 [tasks."db:migrate"]
 description = "Run database migrations"
 run = """
-# Uncomment based on your stack:
-# npm run migrate           # Node.js (Prisma, Drizzle)
-# python manage.py migrate  # Django
-# flask db upgrade          # Flask
-# rails db:migrate          # Ruby on Rails
-# php artisan migrate       # Laravel
 echo "Add 'db:migrate' command for your project"
 """
 
 [tasks."db:seed"]
 description = "Seed database with sample data"
 run = """
-# Uncomment based on your stack:
-# npm run db:seed           # Node.js
-# python manage.py loaddata fixtures/*.json  # Django
-# rails db:seed             # Ruby on Rails
 echo "Add 'db:seed' command for your project"
 """
 
 [tasks."db:reset"]
 description = "Reset database (drop, create, migrate, seed)"
 run = """
-# Uncomment based on your stack:
-# npm run db:reset          # Node.js
-# python manage.py flush && python manage.py migrate  # Django
-# rails db:reset            # Ruby on Rails
 echo "Add 'db:reset' command for your project"
 """
 
@@ -206,60 +171,42 @@ echo "Add 'db:reset' command for your project"
 description = "Update dependencies to latest versions"
 run = """
 echo "Updating dependencies..."
-# Uncomment based on your stack:
-# npm update                # Node.js
-# pip install -U -r requirements.txt  # Python
-# cargo update              # Rust
-# go get -u ./...           # Go
-# bundle update             # Ruby
-# composer update           # PHP
+cargo update
 echo "[OK] Dependencies updated"
 """
 
 [tasks."deps:outdated"]
-description = "Check for outdated dependencies"
+description = "Check for outdated dependencies (requires cargo-outdated)"
 run = """
-# Uncomment based on your stack:
-# npm outdated              # Node.js
-# pip list --outdated       # Python
-# cargo outdated            # Rust (requires cargo-outdated)
-# go list -u -m all         # Go
-# bundle outdated           # Ruby
-# composer outdated         # PHP
-echo "Add 'deps:outdated' command for your project"
+echo "Install if needed: cargo install cargo-outdated"
+cargo outdated
 """
 
 [tasks."deps:audit"]
-description = "Audit dependencies for security vulnerabilities"
+description = "Audit dependencies for security vulnerabilities (requires cargo-audit)"
 run = """
 echo "Auditing dependencies..."
-# Uncomment based on your stack:
-# npm audit                 # Node.js
-# pip-audit                 # Python
-# cargo audit               # Rust (requires cargo-audit)
-# go list -json -deps ./... | nancy sleuth  # Go (requires nancy)
+echo "Install if needed: cargo install cargo-audit"
+cargo audit
 echo "[OK] Audit complete"
 """
 
 [tasks."git:hooks"]
-description = "Install git hooks (husky, pre-commit, etc.)"
+description = "Install git hooks"
 run = """
-# Uncomment based on your setup:
-# npx husky install         # Node.js (Husky)
-# pre-commit install        # Python (pre-commit)
 echo "Add 'git:hooks' command for your project"
 """
 
 [tasks."docker:build"]
 description = "Build Docker image"
 run = """
-docker build -t my-project:latest .
+docker build -t sunfarm:latest .
 echo "[OK] Docker image built"
 """
 
 [tasks."docker:run"]
 description = "Run Docker container"
-run = "docker run -p 3000:3000 my-project:latest"
+run = "docker run sunfarm:latest"
 
 [tasks."docker:up"]
 description = "Start Docker Compose services"
@@ -283,7 +230,6 @@ run = "docker-compose logs -f"
 description = "Create a new release (tag, build, publish)"
 run = """
 echo "Creating release..."
-# Add your release process here
 echo "[WARN] Add 'release' command for your project"
 """
 
@@ -291,19 +237,13 @@ echo "[WARN] Add 'release' command for your project"
 description = "Deploy to production"
 run = """
 echo "Deploying to production..."
-# Add your deployment process here
 echo "[WARN] Add 'deploy' command for your project"
 """
 
 [tasks.version]
 description = "Show project version"
 run = """
-# Uncomment based on your stack:
-# npm version               # Node.js
-# python -c "import my-project; print(my-project.__version__)"  # Python
-# cargo pkgid | cut -d# -f2 # Rust
-# go version -m ./bin/app   # Go
-echo "Add 'version' command for your project"
+cargo pkgid | cut -d# -f2
 """
 
 [tasks.help]

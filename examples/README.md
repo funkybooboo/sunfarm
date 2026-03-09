@@ -23,7 +23,7 @@ Standard solar panel specifications:
 Run SunFarm with these example files:
 
 ```bash
-./build/sunfarm --land examples/land.geojson --panel examples/panels.json
+./target/debug/sunfarm --land examples/land.geojson --panel examples/panels.json
 ```
 
 ## Customizing
